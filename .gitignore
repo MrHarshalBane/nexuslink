@@ -2,3 +2,9 @@ node_modules/
 .DS_Store
 *.log
 .env
+
+# Local development uploads fallback
+server/uploads/
+
+# Build output
+client/dist/
