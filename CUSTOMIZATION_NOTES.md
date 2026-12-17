@@ -1,35 +1,64 @@
-# NexusLink landing page update
+# NexusLink frontend notes
 
-This version updates the existing single-page frontend to match the supplied NexusLink reference more closely and removes the public demo-login and fraud-simulator UI.
+This project uses a Vite + React single-page app with a hash-based portal shell.
+The public landing page is preserved; the application itself is limited to the
+Brand, Promoter, and Admin portals.
 
-## What changed
+## Where things live
 
-- Rebuilt the landing section in `index.html` using the existing local campaign images in `assets/cards/`.
-- Added responsive styles for the warm cream background, green CTAs, campaign image cards, benefits row, stats panel, and lower feature section.
-- Changed the header navigation to Brands, Promoters, 3D Network Portal, Admin, Contact, Log in, and Get Started.
-- Removed the Run Simulator button, simulator modal, and simulator-only frontend handlers.
-- Removed the demo credential banner, demo login selector, and Admin/Brand demo login buttons.
-- Removed automatic demo email/password fallbacks from the login form.
-- Changed authentication failure handling so a failed login or unavailable server does not create a fake logged-in frontend session.
+| Concern | Location |
+| --- | --- |
+| Landing page (visual boundary) | `client/src/views/LandingView.jsx` |
+| Landing assets | `client/public/assets/` |
+| Landing styles | `client/src/index.css` |
+| Header / footer / mobile nav | `client/src/components/Header.jsx`, `Footer.jsx`, `MobileBottomNav.jsx` |
+| Portal shell and hash routing | `client/src/App.jsx` |
+| Brand dashboard | `client/src/views/BrandView.jsx` |
+| Promoter dashboard | `client/src/views/PromoterView.jsx` |
+| Admin dashboard | `client/src/views/AdminView.jsx` |
+| Auth and session handling | `client/src/context/AuthContext.jsx` |
+| API state and actions | `client/src/context/DataContext.jsx` |
+| Campaign create / edit modals | `client/src/components/CampaignModal.jsx`, `CampaignEditModal.jsx` |
+| Vite config and `/api` proxy | `client/vite.config.js` |
+
+## Frozen landing boundary
+
+The landing page is intentionally preserved. Do not change these files unless a
+design change is explicitly requested:
+
+- `client/src/views/LandingView.jsx`
+- `client/src/components/Footer.jsx`
+- `client/index.html`
+- `client/public/assets/`
+
+The shared shell files `Header.jsx`, `MobileBottomNav.jsx`, and
+`client/src/index.css` may receive minimal navigation or layout fixes only.
 
 ## Run locally
 
-1. Install Node.js (LTS) if it is not installed.
-2. Open a terminal in this folder (the folder containing `package.json`).
-3. Run `npm install`.
-4. Start the backend with `npm start`.
-5. Open `http://localhost:3000` in your browser.
-6. Use **Get Started** to register a real account or **Log in** to sign in.
+See the root `README.md` for full setup. In short:
 
-## Where to customize
+```bash
+npm run install:all
+cp server/.env.example server/.env   # then edit values
+npm --prefix server run db:seed      # bootstrap the first admin
+npm run dev:server                   # API on :3000
+npm run dev:client                   # Vite on :5173
+```
 
-- Main landing HTML: `index.html`, section `id="view-landing"`.
-- Landing styles: the CSS block in `index.html`, section comment `NexusLink reference landing page`.
-- Header navigation: `index.html`, `header.top-nav`.
-- Campaign images: `assets/cards/skincare.jpg`, `lifestyle.jpg`, `product.jpg`, `brand.jpg`, `food.jpg`, `tech.jpg`, and `home.jpg`.
-- Decorative landing-page arrows: `Union (1).svg` and `Union (2).svg`, positioned next to the handwritten creator/growth labels.
-- Authentication API handling: `handleAuthSubmit()` in the inline JavaScript in `index.html`.
+## Removed legacy code
 
-## Important
+The previous 3D Network Portal, overview metrics, anti-fraud console, threat
+lists, and notification UI have been removed. The corresponding client views,
+canvas component, server routes, notification service, and the `three`
+dependency are gone.
 
-The demo accounts may still exist in local seed data or an existing SQLite database for development. They are no longer exposed as one-click credentials in the frontend. For a public deployment, configure a strong `JWT_SECRET`, remove development seed accounts from the production database, and never commit real credentials or production database files.
+The root-level static and SQLite application files from the earlier version are
+no longer used. `nexuslink.db` is retained only as a historical backup; the
+current app uses MongoDB and never reads it.
+
+Legacy-only Mongoose models (promoter links, tasks, click logs, threat logs,
+withdrawals, notifications) were also removed. Existing documents in MongoDB are
+left untouched, but those collections are no longer queried by the app.
+
+The current test suite is `server/test_complete_suite.js`.
